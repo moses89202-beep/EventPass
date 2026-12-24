@@ -1,0 +1,405 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — EventPass{% endblock %}
+
+{% block content %}
+    <style>
+        .event-hero {
+            position: relative;
+            margin-bottom: 2rem;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #f1f5f9;
+            box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.12);
+        }
+
+        .event-hero img {
+            display: block;
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .event-hero:hover img {
+            transform: scale(1.02);
+        }
+
+        .event-hero-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 180px;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            color: #6366f1;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .event-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .event-header-main {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .event-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #0f172a;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .event-organizer-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+            background: #f8fafc;
+            padding: 0.35rem 0.9rem;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            width: fit-content;
+        }
+
+        .event-organizer-badge::before {
+            content: "🎯";
+            font-size: 0.85rem;
+        }
+
+        .event-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .event-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.55rem 1.05rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.18s, border-color 0.18s, transform 0.12s;
+        }
+
+        .event-btn:active {
+            transform: scale(0.98);
+        }
+
+        .event-btn-edit {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        .event-btn-edit:hover {
+            background: #1e293b;
+        }
+
+        .event-btn-delete {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        .event-btn-delete:hover {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #dc2626;
+        }
+
+        .event-btn-cancel {
+            background: #f8fafc;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        .event-btn-cancel:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .delete-confirm-box {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #7f1d1d;
+        }
+
+        .delete-confirm-box.is-open {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .delete-confirm-text {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .delete-confirm-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .event-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.75rem 0;
+        }
+
+        .meta-card {
+            background: #ffffff;
+            border: 1px solid #eef2f6;
+            border-radius: 18px;
+            padding: 1.1rem 1.25rem;
+            transition: border 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.01);
+        }
+
+        .meta-card:hover {
+            border-color: #dbe4ee;
+            box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.06);
+        }
+
+        .meta-label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .meta-label .icon {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        .meta-value {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .meta-value.muted {
+            color: #94a3b8;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .event-description {
+            margin-top: 2rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .event-description-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .event-description-label::before {
+            content: "📝";
+            font-size: 0.95rem;
+        }
+
+        .event-description-content {
+            font-size: 1.02rem;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .event-description-content p {
+            margin-bottom: 1rem;
+        }
+
+        .event-description-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s, gap 0.2s;
+        }
+
+        .back-link:hover {
+            color: #0f172a;
+            gap: 0.55rem;
+        }
+
+        .back-link::before {
+            content: "←";
+            font-size: 1.1rem;
+            transition: transform 0.2s;
+        }
+
+        .back-link:hover::before {
+            transform: translateX(-2px);
+        }
+
+        @media (max-width: 640px) {
+            .event-title { font-size: 1.75rem; }
+            .event-hero img { height: 220px; }
+            .event-meta-grid { grid-template-columns: 1fr; }
+            .meta-card { padding: 0.9rem 1rem; }
+        }
+    </style>
+
+    <div class="content-card">
+        <a href="{% url 'home' %}" class="back-link">Back to events</a>
+        {% if event.banner %}
+            <div class="event-hero">
+                <img src="{{ event.banner.url }}" alt="{{ event.title }}">
+            </div>
+        {% else %}
+            <div class="event-hero">
+                <div class="event-hero-placeholder">
+                    ✨ {{ event.title }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="event-header">
+            <div class="event-header-main">
+                <h1 class="event-title">{{ event.title }}</h1>
+                <div class="event-organizer-badge">
+                    Organized by {{ event.organizer.name }}
+                </div>
+            </div>
+
+            {% if user.is_authenticated and event.organizer.user_id == user.id %}
+                <div class="event-actions">
+                    <a href="{% url 'event_edit' event.slug %}" class="event-btn event-btn-edit">
+                        Edit Event
+                    </a>
+                    <button
+                        type="button"
+                        id="open-delete-confirm"
+                        class="event-btn event-btn-delete"
+                        aria-expanded="false"
+                        aria-controls="delete-confirm-box"
+                    >
+                        Delete Event
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated and event.organizer.user_id == user.id %}
+            <div id="delete-confirm-box" class="delete-confirm-box" role="region" aria-label="Confirm deletion">
+                <p class="delete-confirm-text">
+                    <strong>Delete "{{ event.title }}"?</strong> This action cannot be undone.
+                </p>
+                <div class="delete-confirm-actions">
+                    <form action="{% url 'event_delete' event.slug %}" method="post" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="event-btn event-btn-delete">
+                            Confirm Delete
+                        </button>
+                    </form>
+                    <button type="button" id="cancel-delete-confirm" class="event-btn event-btn-cancel">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="event-meta-grid">
+            <div class="meta-card">
+                <div class="meta-label">
+                    <span class="icon">📍</span> Venue
+                </div>
+                <div class="meta-value">{{ event.venue }}</div>
+            </div>
+
+            <div class="meta-card">
+                <div class="meta-label">
+                    <span class="icon">👥</span> Capacity
+                </div>
+                <div class="meta-value {% if not event.capacity %}muted{% endif %}">
+                    {{ event.capacity|default:"Unlimited" }}
+                </div>
+            </div>
+
+            <div class="meta-card">
+                <div class="meta-label">
+                    <span class="icon">🗓️</span> When
+                </div>
+                <div class="meta-value">{{ event.start_at }}</div>
+            </div>
+        </div>
+
+        <div class="event-description">
+            <div class="event-description-label">About this event</div>
+            <div class="event-description-content">
+                {{ event.description|linebreaks }}
+            </div>
+        </div>
+    </div>
+
+    {% if user.is_authenticated and event.organizer.user_id == user.id %}
+        <script>
+            (function () {
+                const openBtn = document.getElementById("open-delete-confirm");
+                const cancelBtn = document.getElementById("cancel-delete-confirm");
+                const confirmBox = document.getElementById("delete-confirm-box");
+                if (!openBtn || !cancelBtn || !confirmBox) return;
+
+                openBtn.addEventListener("click", () => {
+                    confirmBox.classList.add("is-open");
+                    openBtn.setAttribute("aria-expanded", "true");
+                });
+
+                cancelBtn.addEventListener("click", () => {
+                    confirmBox.classList.remove("is-open");
+                    openBtn.setAttribute("aria-expanded", "false");
+                });
+            })();
+        </script>
+    {% endif %}
+{% endblock %}

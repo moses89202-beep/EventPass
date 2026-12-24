@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Delete Account — EventPass{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <h1>Delete your account?</h1>
+        <p style="margin-bottom: 1.5rem;">
+            This will permanently delete <strong>{{ user.username }}</strong>, your organizer profile, and every event you have created. This action cannot be undone.
+        </p>
+
+        <form method="post" style="display: flex; gap: 0.75rem; align-items: center;">
+            {% csrf_token %}
+            <button type="submit" class="btn" style="background: #dc2626;">Yes, Delete My Account</button>
+            <a href="{% url 'account_edit' %}" class="btn" style="background: #64748b;">Cancel</a>
+        </form>
+    </div>
+{% endblock %}

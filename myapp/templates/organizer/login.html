@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Organizer Login — EventPass{% endblock %}
+
+{% block content %}
+    <h1>Organizer Login</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Log in</button>
+    </form>
+    <p style="margin-top: 1rem;">New here? <a href="{% url 'organizer_signup' %}">Create an organizer account</a></p>
+{% endblock %}

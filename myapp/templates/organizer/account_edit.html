@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Edit Account — EventPass{% endblock %}
+
+{% block content %}
+    <div class="content-card">
+        <h1>Edit Account</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                <button type="submit" class="btn">Save Changes</button>
+                <a href="{% url 'organizer_dashboard' %}" class="link">Cancel</a>
+            </div>
+        </form>
+
+        <hr>
+
+        <div>
+            <h3 style="color: #dc2626;">Danger Zone</h3>
+            <p class="text-muted" style="margin-bottom: 1rem;">
+                Deleting your account permanently removes your organizer profile and all of your events.
+            </p>
+            <a
+                href="{% url 'account_delete' %}"
+                class="btn"
+                style="background: #dc2626;"
+            >
+                Delete Account
+            </a>
+        </div>
+    </div>
+{% endblock %}

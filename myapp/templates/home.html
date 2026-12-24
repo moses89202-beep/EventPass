@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block title %}EventPass — Event Ticketing{% endblock %}
+
+{% block content %}
+    <style>
+        /* Homepage specific styles */
+        .hero {
+            position: relative;
+            border-radius: 28px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+            background: #0f172a;
+            min-height: 420px;
+            display: flex;
+            align-items: flex-end;
+            box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.25);
+        }
+
+        .hero-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.55;
+            transition: transform 0.6s ease;
+        }
+
+        .hero:hover .hero-image {
+            transform: scale(1.03);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(15, 23, 42, 0.95) 0%,
+                rgba(15, 23, 42, 0.6) 45%,
+                rgba(15, 23, 42, 0.15) 100%
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            padding: 2.5rem 2.25rem;
+            width: 100%;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #93c5fd;
+            background: rgba(59, 130, 246, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 0.35rem 0.9rem;
+            border-radius: 40px;
+            border: 1px solid rgba(147, 197, 253, 0.25);
+            margin-bottom: 1rem;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            line-height: 1.15;
+            margin-bottom: 0.75rem;
+            max-width: 560px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            max-width: 480px;
+            margin-bottom: 1.75rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .hero-actions .btn {
+            background: #ffffff;
+            color: #0f172a;
+            padding: 0.8rem 1.8rem;
+            font-size: 0.95rem;
+            box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero-actions .btn:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        .hero-actions .btn-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-actions .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Trust bar */
+        .trust-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem 2rem;
+            padding: 1rem 0 2rem;
+            color: #64748b;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .trust-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .trust-item::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        /* Feature cards */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .feature-card {
+            background: #ffffff;
+            border: 1px solid #eef2f6;
+            border-radius: 22px;
+            padding: 1.75rem 1.5rem;
+            transition: border 0.2s, box-shadow 0.2s, transform 0.15s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.01);
+        }
+
+        .feature-card:hover {
+            border-color: #dbe4ee;
+            box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            background: #eff6ff;
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            background: #f0fdf4;
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            background: #fef3c7;
+        }
+
+        .feature-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-text {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        /* Social proof section */
+        .social-proof {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid #eef2f6;
+        }
+
+        .social-proof-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-proof-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+        }
+
+        .social-proof-subtitle {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin-top: 0.25rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.85rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            background: #f1f5f9;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.06);
+        }
+
+        .gallery-item::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.35), transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 720px) {
+            .hero {
+                min-height: 360px;
+            }
+
+            .hero-content {
+                padding: 1.75rem 1.5rem;
+            }
+
+            .hero-title {
+                font-size: 1.75rem;
+            }
+
+            .hero-subtitle {
+                font-size: 0.95rem;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gallery-item:last-child {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .hero-actions .btn,
+            .hero-actions .btn-ghost {
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+
+    <!-- Hero section with stock image -->
+    <div class="hero">
+        <img
+            src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=80"
+            alt="Crowd enjoying a live event with stage lights"
+            class="hero-image"
+            loading="eager"
+        >
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-eyebrow">🎟️ Event Ticketing, Simplified</div>
+            <h1 class="hero-title">Sell tickets for your next event</h1>
+            <p class="hero-subtitle">
+                Create your organizer profile, publish events, and track attendees from one simple dashboard.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'organizer_signup' %}" class="btn">Become an Organizer</a>
+                <a href="{% url 'organizer_login' %}" class="btn btn-ghost">Organizer Login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust indicators -->
+    <div class="trust-bar">
+        <span class="trust-item">Free to start</span>
+        <span class="trust-item">No monthly fees</span>
+        <span class="trust-item">Instant payouts</span>
+        <span class="trust-item">24/7 support</span>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="features">
+        <div class="feature-card">
+            <div class="feature-icon">🚀</div>
+            <div class="feature-title">Launch in minutes</div>
+            <div class="feature-text">
+                Create an event page, set ticket tiers, and start selling — no technical skills required.
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">Track every attendee</div>
+            <div class="feature-text">
+                See who's coming, manage check-ins, and export guest lists from one dashboard.
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <div class="feature-title">Get paid fast</div>
+            <div class="feature-text">
+                Secure payments with transparent fees. Payouts land in your account automatically.
+            </div>
+        </div>
+    </div>
+
+    <!-- Social proof gallery with stock images -->
+    <div class="social-proof">
+        <div class="social-proof-header">
+            <div class="social-proof-title">Trusted by organizers everywhere</div>
+            <div class="social-proof-subtitle">From intimate workshops to sold-out festivals</div>
+        </div>
+
+        <div class="gallery">
+            <div class="gallery-item">
+                <img
+                    src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=600&q=80"
+                    alt="Conference audience listening to a speaker"
+                    loading="lazy"
+                >
+            </div>
+            <div class="gallery-item">
+                <img
+                    src="https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=600&q=80"
+                    alt="People celebrating at an event with champagne"
+                    loading="lazy"
+                >
+            </div>
+            <div class="gallery-item">
+                <img
+                    src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80"
+                    alt="Crowd at an outdoor festival with tents"
+                    loading="lazy"
+                >
+            </div>
+        </div>
+    </div>
+{% endblock %}

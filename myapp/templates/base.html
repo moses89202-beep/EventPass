@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EventPass{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 11h14v3.2a2.2 2.2 0 0 0 0 3.6V21H9v-3.2a2.2 2.2 0 0 0 0-3.6V11z' fill='none' stroke='%233b82f6' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cline x1='16' y1='11.5' x2='16' y2='20.5' stroke='%23ffffff' stroke-width='1.8' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafc;
+            color: #1e293b;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 0;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid #e9eef3;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .logo svg {
+            flex-shrink: 0;
+        }
+
+        .logo:hover {
+            color: #3b82f6;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.98rem;
+            transition: color 0.2s;
+            padding: 0.25rem 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: #0f172a;
+            border-bottom-color: #3b82f6;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #475569;
+            font-weight: 500;
+            font-size: 0.98rem;
+            cursor: pointer;
+            padding: 0.25rem 0;
+            font-family: inherit;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .logout-btn:hover {
+            color: #0f172a;
+            border-bottom-color: #3b82f6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.6rem;
+            background: #0f172a;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background 0.2s, transform 0.1s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+        }
+
+        .btn:hover {
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        form p {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, textarea {
+            display: block;
+            width: 100%;
+            padding: 0.85rem 1rem;
+            margin-top: 0.3rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border 0.2s, box-shadow 0.2s;
+            color: #0f172a;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .errorlist {
+            color: #dc2626;
+            list-style: none;
+            padding: 0;
+            font-size: 0.85rem;
+            margin-top: 0.35rem;
+            font-weight: 500;
+        }
+
+        .content-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 2rem 2rem;
+            box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f5f9;
+        }
+
+        .content-block {
+            margin-top: 0.5rem;
+            flex: 1;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 2rem; }
+        h2 { font-size: 1.6rem; }
+        h3 { font-size: 1.3rem; }
+
+        footer {
+            width: 100%;
+            margin-top: 4rem;
+            padding: 2.5rem 1.5rem 2rem;
+            background: #0f172a;
+            color: #94a3b8;
+            align-self: stretch;
+        }
+
+        .footer-inner {
+            max-width: 880px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .footer-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+
+        .footer-brand {
+            max-width: 280px;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            text-decoration: none;
+            margin-bottom: 0.6rem;
+        }
+
+        .footer-tagline {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .footer-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+        }
+
+        .footer-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .footer-col-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #e2e8f0;
+            margin-bottom: 0.35rem;
+        }
+
+        .footer-col a {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: #ffffff;
+        }
+
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.15);
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .footer-bottom-links {
+            display: flex;
+            gap: 1.25rem;
+        }
+
+        .footer-bottom-links a {
+            color: #64748b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-bottom-links a:hover {
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 640px) {
+            .page-wrapper { padding: 1.5rem 1rem 0; }
+            nav { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .nav-links { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+            .logo { font-size: 1.3rem; }
+            .content-card { padding: 1.5rem; }
+            .footer-top { flex-direction: column; }
+            .footer-columns { gap: 1.75rem; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+
+        .link {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .link:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+        .text-muted {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e9eef3;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <nav>
+            <a href="{% url 'home' %}" class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect width="32" height="32" rx="9" fill="#0f172a"/>
+                    <path d="M8.5 11.5h15v3a2.2 2.2 0 0 0 0 3v3h-15v-3a2.2 2.2 0 0 0 0-3v-3z" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+                    <line x1="16" y1="12" x2="16" y2="20" stroke="#ffffff" stroke-width="1.75" stroke-dasharray="2 2"/>
+                </svg>
+                <span>EventPass</span>
+            </a>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
+                    <form action="{% url 'organizer_logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'organizer_login' %}">Log in</a>
+                    <a href="{% url 'organizer_signup' %}">Sign up</a>
+                {% endif %}
+            </div>
+        </nav>
+        <main class="content-block">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="{% url 'home' %}" class="footer-logo">
+                        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                            <rect width="32" height="32" rx="9" fill="#1e293b"/>
+                            <path d="M8.5 11.5h15v3a2.2 2.2 0 0 0 0 3v3h-15v-3a2.2 2.2 0 0 0 0-3v-3z" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round"/>
+                            <line x1="16" y1="12" x2="16" y2="20" stroke="#ffffff" stroke-width="1.75" stroke-dasharray="2 2"/>
+                        </svg>
+                        <span>EventPass</span>
+                    </a>
+                    <p class="footer-tagline">
+                        Simple event ticketing for organizers who'd rather focus on the show than the spreadsheets.
+                    </p>
+                </div>
+
+                <div class="footer-columns">
+                    <div class="footer-col">
+                        <span class="footer-col-title">Product</span>
+                        <a href="{% url 'event_list' %}">Browse Events</a>
+                        <a href="{% url 'organizer_signup' %}">Become an Organizer</a>
+                        <a href="{% url 'organizer_login' %}">Organizer Login</a>
+                    </div>
+
+                    <div class="footer-col">
+                        <span class="footer-col-title">Support</span>
+                        <a href="#">Help Center</a>
+                        <a href="#">Contact Us</a>
+                        <a href="#">FAQs</a>
+                    </div>
+
+                    <div class="footer-col">
+                        <span class="footer-col-title">Legal</span>
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Refund Policy</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>© {% now "Y" %} EventPass. All rights reserved.</span>
+                <div class="footer-bottom-links">
+                    <a href="#">Twitter</a>
+                    <a href="#">Instagram</a>
+                    <a href="#">LinkedIn</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
